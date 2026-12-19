@@ -8,7 +8,6 @@ import {
     Clock,
     FileText,
     TrendingUp,
-    CreditCard,
     Fingerprint,
     Shield,
     Zap,
