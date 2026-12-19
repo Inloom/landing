@@ -6,7 +6,7 @@ The site features a unique "Analog / Scrapbook" aesthetic designed to simulate a
 
 ## Tech Stack
 
-- **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4
 - **Animation:** Framer Motion
@@ -41,8 +41,6 @@ The project is structured using the Next.js App Router:
 - `components/ui/` — Reusable UI primitives (shadcn/ui) and the 3D globe component.
 - `app/api/` — API routes, including the `/api/demoSchedule` endpoint for form submissions.
 - `public/` — Static assets like images and fonts.
-
-> **Note:** The `app/sections/` directory contains legacy draft components and should not be used.
 
 ## Deployment
 
