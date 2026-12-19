@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
-import axios from "axios";
 import {
     Phone,
     Paperclip,
@@ -13,7 +12,6 @@ import {
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Permanent_Marker, Kalam } from "next/font/google";
-import { IconBrandWhatsapp } from "@tabler/icons-react";
 
 const markerFont = Permanent_Marker({ weight: "400", subsets: ["latin"] });
 const handwrittenFont = Kalam({ weight: ["400", "700"], subsets: ["latin"] });
