@@ -44,6 +44,16 @@ The project is structured using the Next.js App Router:
 
 > **Note:** The `app/sections/` directory contains legacy draft components and should not be used.
 
+## Deployment
+
+GitHub Actions deploys to Vercel (`.github/workflows/ci.yml`). Vercel's own Git deployments are turned off in `vercel.json`.
+
+- Pull requests run lint, test and build.
+- A push to `dev` deploys a preview.
+- A push to `main` deploys production.
+
+Deploying needs the `VERCEL_TOKEN` repository secret.
+
 ## Design & Contribution Guidelines
 
 **CRITICAL:** Before making any additions or updates to the components or design, please read the [claude.md](./claude.md) file located in the root directory.
