@@ -780,7 +780,6 @@ Key packages relevant to the landing page:
 | `@react-three/drei` | ^10.x | Globe helpers |
 | `three` | ^0.183.2 | Globe 3D engine |
 | `three-globe` | ^2.45.x | Globe component base |
-| `cobe` | ^0.6.5 | Globe animation |
 | `next-themes` | ^0.4.6 | Theme provider (wraps app in `Providers`) |
 | `sonner` | ^2.0.7 | Toast notifications (via `<Toaster>` in providers) |
 | `tailwindcss` | ^4 | Styling |
