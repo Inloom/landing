@@ -56,7 +56,7 @@
 | HTTP Client | **Axios** (for form submissions) |
 | Icons | **Lucide React** + **@tabler/icons-react** (WhatsApp only) |
 | 3D Globe | **Aceternity UI Globe** (`components/ui/globe.tsx`) — loaded via `next/dynamic` with `ssr: false` |
-| UI Primitives | **shadcn/ui** (Dialog, Button, Separator, etc. in `components/ui/`) |
+| UI Primitives | **shadcn/ui** (Dialog, Button, etc. in `components/ui/`) |
 | Fonts | **Google Fonts** loaded via `next/font/google` (see below) |
 | Package Manager | **pnpm** |
 
@@ -85,14 +85,9 @@ components/             # Shared / reusable components
 │   ├── globe.json      # Geographic data for the 3D globe
 │   ├── button.tsx
 │   ├── dialog.tsx
-│   ├── typewriter-effect.tsx
-│   ├── hero-highlight.tsx
-│   ├── card-stack.tsx
-│   ├── comet-card.tsx
 │   └── ...
 ├── layout/             # Layout helpers
-├── providers.tsx       # Global context providers (Sonner, etc.)
-└── lazy-section.tsx    # IntersectionObserver lazy loader wrapper (used for perf)
+└── providers.tsx       # Global context providers (Sonner, etc.)
 ```
 
 ---
@@ -729,7 +724,6 @@ These are the things that break the design language. **Never do any of these:**
 | Use Inter, Roboto, or any sans-serif font for content | Use only `Permanent_Marker` (headings) + `Kalam` (body) |
 | Use `text-gray-*` or `text-neutral-*` for body text | Use `text-slate-700` / `text-slate-800` |
 | Use `dark:` variants in landing page components | This is a light-only landing page |
-| Import from `components/ui/hero-highlight.tsx` for new sections | That's a legacy draft in `app/sections/` — not used |
 | Add new sections in `app/sections/` | All active sections live in `app/components/` |
 | Use `motion/react` import | Import from `framer-motion` only |
 | Use `rounded-lg` / `rounded-2xl` on interactive card borders | Use `border-2 border-slate-800 custom-wiggle-border` |
@@ -811,16 +805,6 @@ pnpm lint
 
 **Providers wrapping:** Every component that uses Framer Motion, shadcn/ui, or theme variables is wrapped by `<Providers>` in `layout.tsx` which provides `ThemeProvider` (next-themes) and `<Toaster>` (sonner).
 
-**`lazy-section.tsx`:** An `IntersectionObserver`-based wrapper at `components/lazy-section.tsx`. Renders a `400px` placeholder until the section enters the viewport, then renders children. Use this to wrap heavy sections (like the globe, attendance chalkboard, or any section with lots of animations) to improve initial page load time:
-
-```tsx
-import { LazySection } from '@/components/lazy-section';
-
-<LazySection>
-    <HeavyComponent />
-</LazySection>
-```
-
 ---
 
 ## 19. Pre-Commit Checklist
@@ -840,3 +824,13 @@ Before finalising any change, verify:
 - [ ] Any heavy/3D component loaded with `next/dynamic` + `ssr: false`
 - [ ] No `dark:` classes added (landing page is light-only)
 - [ ] Section container uses `max-w-7xl mx-auto` with `py-24 px-4` padding
+
+---
+
+## Issue flow
+
+- Branches: `main` is production, `dev` is preview. Never push to either directly.
+- One issue = one `fix/<N>` branch = one pull request into `dev`. Release with a pull request from `dev` to `main`.
+- Checks before a pull request: `pnpm lint`, `pnpm build`, `pnpm run --if-present test`.
+- Commits: emoji, type, summary, like the history (`🔥 refactor: remove unused components`).
+- Run locally: `pnpm dev` (port 3000). Environment variables: `AWS_SNS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SNS_CONTACT_US_ARN`, `DEPLOYMENT_DOCS_PASSWORD`.
