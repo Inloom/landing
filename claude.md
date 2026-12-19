@@ -49,14 +49,14 @@
 
 | Concern | Technology |
 |---|---|
-| Framework | **Next.js 15** (App Router) |
+| Framework | **Next.js 16** (App Router) |
 | Language | **TypeScript** |
 | Styling | **Tailwind CSS v4** (`@import "tailwindcss"`) |
 | Animation | **Framer Motion** (all scroll and entrance animations) |
 | HTTP Client | **Axios** (for form submissions) |
 | Icons | **Lucide React** + **@tabler/icons-react** (WhatsApp only) |
 | 3D Globe | **Aceternity UI Globe** (`components/ui/globe.tsx`) — loaded via `next/dynamic` with `ssr: false` |
-| UI Primitives | **shadcn/ui** (Dialog, Button, Separator, etc. in `components/ui/`) |
+| UI Primitives | **shadcn/ui** (Dialog, Button, etc. in `components/ui/`) |
 | Fonts | **Google Fonts** loaded via `next/font/google` (see below) |
 | Package Manager | **pnpm** |
 
@@ -85,14 +85,9 @@ components/             # Shared / reusable components
 │   ├── globe.json      # Geographic data for the 3D globe
 │   ├── button.tsx
 │   ├── dialog.tsx
-│   ├── typewriter-effect.tsx
-│   ├── hero-highlight.tsx
-│   ├── card-stack.tsx
-│   ├── comet-card.tsx
 │   └── ...
 ├── layout/             # Layout helpers
-├── providers.tsx       # Global context providers (Sonner, etc.)
-└── lazy-section.tsx    # IntersectionObserver lazy loader wrapper (used for perf)
+└── providers.tsx       # Global context providers (Sonner, etc.)
 ```
 
 ---
@@ -462,21 +457,20 @@ transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
 
 ### `POST /api/demoSchedule`
 
-**File:** `app/api/demoSchedule/route.ts` (or similar)
+**File:** `app/api/demoSchedule/route.ts`
 
-**Triggered by:** Demo request forms in `Hero.tsx` and `WhyUs.tsx`.
+**Triggered by:** Demo request forms in `Hero.tsx` and `WhyUs.tsx`, both through `lib/submit-demo.ts`, which shows the success or failure toast.
 
-**Payload shape sent from frontend:**
+**Payload:**
 ```json
-{
-  "name": "string",
-  "email": "string",
-  "phone": "string",
-  "preferredtimeslot": "string"
-}
+{ "name": "string", "email": "string", "phone": "string", "preferredtimeslot": "string", "hp_field": "" }
 ```
 
-> Note: The frontend maps `preferredTimeSlot` (camelCase state) to `preferredtimeslot` (lowercase) in the payload object.
+**Validation** (`lib/demo-request.ts`, tested with `pnpm test`): name 1-100 characters, a valid email, a 10-digit phone (`+91`, `91` and `0` prefixes are stripped), time slot up to 100 characters. `hp_field` is a honeypot: when filled, the route answers success, sends nothing and logs a warning.
+
+**Responses:** `200` sent, `400 {error}` invalid input (the message is shown to the visitor), `500` not sent.
+
+**Delivery:** the request is published to an AWS SNS topic; the team receives it through that topic's confirmed email subscription. Nothing is stored. Needs `AWS_SNS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SNS_CONTACT_US_ARN`; the server log names any that are missing.
 
 ---
 
@@ -729,8 +723,6 @@ These are the things that break the design language. **Never do any of these:**
 | Use Inter, Roboto, or any sans-serif font for content | Use only `Permanent_Marker` (headings) + `Kalam` (body) |
 | Use `text-gray-*` or `text-neutral-*` for body text | Use `text-slate-700` / `text-slate-800` |
 | Use `dark:` variants in landing page components | This is a light-only landing page |
-| Import from `components/ui/hero-highlight.tsx` for new sections | That's a legacy draft in `app/sections/` — not used |
-| Add new sections in `app/sections/` | All active sections live in `app/components/` |
 | Use `motion/react` import | Import from `framer-motion` only |
 | Use `rounded-lg` / `rounded-2xl` on interactive card borders | Use `border-2 border-slate-800 custom-wiggle-border` |
 | Add drop shadows with Tailwind shadow classes on sketchy cards | Use `shadow-md` or `shadow-xl` conservatively |
@@ -739,21 +731,7 @@ These are the things that break the design language. **Never do any of these:**
 
 ---
 
-## 15. The `app/sections/` Directory — Important Note
-
-> ⚠️ **This directory contains OLD DRAFT components. They are NOT used on the live page.**
-
-The files in `app/sections/` (e.g., `hero.tsx`, `features.tsx`, `contact.tsx`, etc.) are earlier design iterations that use:
-- `motion/react` instead of `framer-motion`
-- Glassmorphism / gradient styles
-- Standard rounded cards
-- Different font choices
-
-**Do not modify or import from `app/sections/`.** All active, live components are in `app/components/`.
-
----
-
-## 16. Public Assets
+## 15. Public Assets
 
 **Location:** `/public/`
 
@@ -770,7 +748,7 @@ The files in `app/sections/` (e.g., `hero.tsx`, `features.tsx`, `contact.tsx`, e
 
 ---
 
-## 17. Full Dependency Reference
+## 16. Full Dependency Reference
 
 Key packages relevant to the landing page:
 
@@ -786,7 +764,6 @@ Key packages relevant to the landing page:
 | `@react-three/drei` | ^10.x | Globe helpers |
 | `three` | ^0.183.2 | Globe 3D engine |
 | `three-globe` | ^2.45.x | Globe component base |
-| `cobe` | ^0.6.5 | Globe animation |
 | `next-themes` | ^0.4.6 | Theme provider (wraps app in `Providers`) |
 | `sonner` | ^2.0.7 | Toast notifications (via `<Toaster>` in providers) |
 | `tailwindcss` | ^4 | Styling |
@@ -796,7 +773,7 @@ Key packages relevant to the landing page:
 
 ---
 
-## 18. Dev Workflow
+## 17. Dev Workflow
 
 ```bash
 # Start dev server
@@ -811,19 +788,9 @@ pnpm lint
 
 **Providers wrapping:** Every component that uses Framer Motion, shadcn/ui, or theme variables is wrapped by `<Providers>` in `layout.tsx` which provides `ThemeProvider` (next-themes) and `<Toaster>` (sonner).
 
-**`lazy-section.tsx`:** An `IntersectionObserver`-based wrapper at `components/lazy-section.tsx`. Renders a `400px` placeholder until the section enters the viewport, then renders children. Use this to wrap heavy sections (like the globe, attendance chalkboard, or any section with lots of animations) to improve initial page load time:
-
-```tsx
-import { LazySection } from '@/components/lazy-section';
-
-<LazySection>
-    <HeavyComponent />
-</LazySection>
-```
-
 ---
 
-## 19. Pre-Commit Checklist
+## 18. Pre-Commit Checklist
 
 Before finalising any change, verify:
 
@@ -833,10 +800,20 @@ Before finalising any change, verify:
 - [ ] Borders on content cards use `border-2 border-slate-800 custom-wiggle-border` (not `rounded-xl`)
 - [ ] All scroll animations have `viewport={{ once: true }}` and use `whileInView`
 - [ ] Hover effects use `scale: 1.03–1.05` + `rotate: 0` + `zIndex: 20+`
-- [ ] New section is in `app/components/`, NOT `app/sections/`
+- [ ] New section is in `app/components/`
 - [ ] Page section is added to `app/page.tsx` inside `<div className="relative z-10">`
 - [ ] If contact info changed → updated in ALL relevant files (see Section 10 table)
 - [ ] Images placed in `/public/` and referenced via `next/image`
 - [ ] Any heavy/3D component loaded with `next/dynamic` + `ssr: false`
 - [ ] No `dark:` classes added (landing page is light-only)
 - [ ] Section container uses `max-w-7xl mx-auto` with `py-24 px-4` padding
+
+---
+
+## Issue flow
+
+- Branches: `main` is production, `dev` is preview. Never push to either directly.
+- One issue = one `fix/<N>` branch = one pull request into `dev`. Release with a pull request from `dev` to `main`.
+- Checks before a pull request: `pnpm lint`, `pnpm build`, `pnpm run --if-present test`.
+- Commits: emoji, type, summary, like the history (`🔥 refactor: remove unused components`).
+- Run locally: `pnpm dev` (port 3000). Environment variables: `AWS_SNS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SNS_CONTACT_US_ARN`, `DEPLOYMENT_DOCS_PASSWORD`.

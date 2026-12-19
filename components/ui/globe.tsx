@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Color, Scene, Fog, PerspectiveCamera, Vector3 } from "three";
 import ThreeGlobe from "three-globe";
 import { useThree, Canvas, extend } from "@react-three/fiber";
@@ -60,12 +60,9 @@ interface WorldProps {
     data: Position[];
 }
 
-let numbersOfRings = [0];
-
 export function Globe({ globeConfig, data }: WorldProps) {
-    const globeRef = useRef<ThreeGlobe | null>(null);
-    const groupRef = useRef(null);
-    const [isInitialized, setIsInitialized] = useState(false);
+    // Created once; <World> is loaded with ssr: false, so this only runs in the browser.
+    const [globe] = useState(() => new ThreeGlobe());
 
     const defaultProps = {
         pointSize: 1,
@@ -84,20 +81,9 @@ export function Globe({ globeConfig, data }: WorldProps) {
         ...globeConfig,
     };
 
-    // Initialize globe only once
+    // Build material when relevant props change
     useEffect(() => {
-        if (!globeRef.current && groupRef.current) {
-            globeRef.current = new ThreeGlobe();
-            (groupRef.current as any).add(globeRef.current);
-            setIsInitialized(true);
-        }
-    }, []);
-
-    // Build material when globe is initialized or when relevant props change
-    useEffect(() => {
-        if (!globeRef.current || !isInitialized) return;
-
-        const globeMaterial = globeRef.current.globeMaterial() as unknown as {
+        const globeMaterial = globe.globeMaterial() as unknown as {
             color: Color;
             emissive: Color;
             emissiveIntensity: number;
@@ -108,22 +94,21 @@ export function Globe({ globeConfig, data }: WorldProps) {
         globeMaterial.emissiveIntensity = globeConfig.emissiveIntensity || 0.1;
         globeMaterial.shininess = globeConfig.shininess || 0.9;
     }, [
-        isInitialized,
+        globe,
         globeConfig.globeColor,
         globeConfig.emissive,
         globeConfig.emissiveIntensity,
         globeConfig.shininess,
     ]);
 
-    // Build data when globe is initialized or when data changes
+    // Build data when it changes
     useEffect(() => {
-        if (!globeRef.current || !isInitialized || !data) return;
+        if (!data) return;
 
         const arcs = data;
-        let points = [];
+        const points = [];
         for (let i = 0; i < arcs.length; i++) {
             const arc = arcs[i];
-            const rgb = hexToRgb(arc.color) as { r: number; g: number; b: number };
             points.push({
                 size: defaultProps.pointSize,
                 order: arc.order,
@@ -150,7 +135,7 @@ export function Globe({ globeConfig, data }: WorldProps) {
                 ) === i,
         );
 
-        globeRef.current
+        globe
             .hexPolygonsData(countries.features)
             .hexPolygonResolution(3)
             .hexPolygonMargin(0.7)
@@ -159,13 +144,13 @@ export function Globe({ globeConfig, data }: WorldProps) {
             .atmosphereAltitude(defaultProps.atmosphereAltitude)
             .hexPolygonColor(() => defaultProps.polygonColor);
 
-        globeRef.current
+        globe
             .arcsData(data)
             .arcStartLat((d) => (d as { startLat: number }).startLat * 1)
             .arcStartLng((d) => (d as { startLng: number }).startLng * 1)
             .arcEndLat((d) => (d as { endLat: number }).endLat * 1)
             .arcEndLng((d) => (d as { endLng: number }).endLng * 1)
-            .arcColor((e: any) => (e as { color: string }).color)
+            .arcColor((e: object) => (e as { color: string }).color)
             .arcAltitude((e) => (e as { arcAlt: number }).arcAlt * 1)
             .arcStroke(() => [0.32, 0.28, 0.3][Math.round(Math.random() * 2)])
             .arcDashLength(defaultProps.arcLength)
@@ -173,14 +158,14 @@ export function Globe({ globeConfig, data }: WorldProps) {
             .arcDashGap(15)
             .arcDashAnimateTime(() => defaultProps.arcTime);
 
-        globeRef.current
+        globe
             .pointsData(filteredPoints)
             .pointColor((e) => (e as { color: string }).color)
             .pointsMerge(true)
             .pointAltitude(0.0)
             .pointRadius(2);
 
-        globeRef.current
+        globe
             .ringsData([])
             .ringColor(() => defaultProps.polygonColor)
             .ringMaxRadius(defaultProps.maxRings)
@@ -189,7 +174,7 @@ export function Globe({ globeConfig, data }: WorldProps) {
                 (defaultProps.arcTime * defaultProps.arcLength) / defaultProps.rings,
             );
     }, [
-        isInitialized,
+        globe,
         data,
         defaultProps.pointSize,
         defaultProps.showAtmosphere,
@@ -204,11 +189,9 @@ export function Globe({ globeConfig, data }: WorldProps) {
 
     // Handle rings animation with cleanup
     useEffect(() => {
-        if (!globeRef.current || !isInitialized || !data) return;
+        if (!data) return;
 
         const interval = setInterval(() => {
-            if (!globeRef.current) return;
-
             const newNumbersOfRings = genRandomNumbers(
                 0,
                 data.length,
@@ -223,15 +206,19 @@ export function Globe({ globeConfig, data }: WorldProps) {
                     color: d.color,
                 }));
 
-            globeRef.current.ringsData(ringsData);
+            globe.ringsData(ringsData);
         }, 2000);
 
         return () => {
             clearInterval(interval);
         };
-    }, [isInitialized, data]);
+    }, [globe, data]);
 
-    return <group ref={groupRef} />;
+    return (
+        <group>
+            <primitive object={globe} />
+        </group>
+    );
 }
 
 export function WebGLRendererConfig() {
@@ -280,22 +267,6 @@ export function World(props: WorldProps) {
             />
         </Canvas>
     );
-}
-
-export function hexToRgb(hex: string) {
-    var shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
-    hex = hex.replace(shorthandRegex, function (m, r, g, b) {
-        return r + r + g + g + b + b;
-    });
-
-    var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return result
-        ? {
-            r: parseInt(result[1], 16),
-            g: parseInt(result[2], 16),
-            b: parseInt(result[3], 16),
-        }
-        : null;
 }
 
 export function genRandomNumbers(min: number, max: number, count: number) {

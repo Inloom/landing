@@ -141,7 +141,7 @@ export function Footer(props: {
                         { title: "Company", links: footerLinks.company, delay: 0.2 },
                         { title: "Resources", links: footerLinks.resources, delay: 0.3 },
                         { title: "Legal", links: footerLinks.legal, delay: 0.4 },
-                    ].map((section, idx) => (
+                    ].map((section) => (
                         <motion.div
                             key={section.title}
                             initial={{ opacity: 0, y: 20 }}
@@ -189,7 +189,7 @@ export function Footer(props: {
 
                     {/* Social Links as "Hand-drawn Stamps" */}
                     <div className="flex items-center gap-3">
-                        {socialLinks.map((social, i) => {
+                        {socialLinks.map((social) => {
                             const Icon = social.icon;
                             return (
                                 <motion.a

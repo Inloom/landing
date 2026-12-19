@@ -6,7 +6,7 @@ The site features a unique "Analog / Scrapbook" aesthetic designed to simulate a
 
 ## Tech Stack
 
-- **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
 - **Language:** TypeScript
 - **Styling:** Tailwind CSS v4
 - **Animation:** Framer Motion
@@ -42,7 +42,15 @@ The project is structured using the Next.js App Router:
 - `app/api/` — API routes, including the `/api/demoSchedule` endpoint for form submissions.
 - `public/` — Static assets like images and fonts.
 
-> **Note:** The `app/sections/` directory contains legacy draft components and should not be used.
+## Deployment
+
+GitHub Actions deploys to Vercel (`.github/workflows/ci.yml`). Vercel's own Git deployments are turned off in `vercel.json`.
+
+- Pull requests run lint, test and build.
+- A push to `dev` deploys a preview.
+- A push to `main` deploys production.
+
+Deploying needs the `VERCEL_TOKEN` repository secret.
 
 ## Design & Contribution Guidelines
 
