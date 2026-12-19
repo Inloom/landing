@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import axios from "axios";
+import { submitDemoRequest } from "@/lib/submit-demo";
 import {
     Dialog,
     DialogContent,
@@ -18,8 +18,7 @@ import {
     HeadphonesIcon,
     GraduationCap,
     ArrowRight,
-    Loader2,
-    Check
+    Loader2
 } from "lucide-react";
 import { Permanent_Marker, Kalam } from "next/font/google";
 
@@ -94,6 +93,7 @@ export default function WhyChooseSection() {
         phone: "",
         email: "",
         preferredTimeSlot: "",
+        hp_field: "", // honeypot
     });
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,32 +108,19 @@ export default function WhyChooseSection() {
         e.preventDefault();
         setIsSubmitting(true);
 
-        try {
-            // Map your React state to exactly match what the API route expects
-            const payload = {
-                name: formData.name,
-                email: formData.email,
-                phone: formData.phone,
-                preferredtimeslot: formData.preferredTimeSlot,
-            };
-
-            // Send the request to your Next.js API route
-            await axios.post('/api/demoSchedule', payload);
-
-            // On success: Clear the form and close the modal/dialog
-            setFormData({ name: "", phone: "", email: "", preferredTimeSlot: "" });
+        const sent = await submitDemoRequest({
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+            preferredtimeslot: formData.preferredTimeSlot,
+            hp_field: formData.hp_field,
+        });
+        // On failure the dialog stays open with the typed values.
+        if (sent) {
+            setFormData({ name: "", phone: "", email: "", preferredTimeSlot: "", hp_field: "" });
             setIsDialogOpen(false);
-
-            // Tip: You can trigger a success toast notification here
-
-        } catch (error) {
-            console.error("Error submitting form:", error);
-
-            // Tip: You can trigger an error toast notification here 
-            // alert("Something went wrong. Please try again.");
-        } finally {
-            setIsSubmitting(false);
         }
+        setIsSubmitting(false);
     };
 
     return (
@@ -340,6 +327,12 @@ export default function WhyChooseSection() {
                                     placeholder="10:00 AM - 11:00 AM"
                                 />
                             </div>
+
+                            {/* Honeypot: off-screen and skipped by keyboard and screen readers, so only bots fill it */}
+                            <input
+                                type="text" id="hp-why" name="hp_field" value={formData.hp_field} onChange={handleInputChange}
+                                tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]"
+                            />
 
                             <div className="mt-auto pt-4 shrink-0">
                                 <button

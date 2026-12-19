@@ -462,21 +462,20 @@ transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
 
 ### `POST /api/demoSchedule`
 
-**File:** `app/api/demoSchedule/route.ts` (or similar)
+**File:** `app/api/demoSchedule/route.ts`
 
-**Triggered by:** Demo request forms in `Hero.tsx` and `WhyUs.tsx`.
+**Triggered by:** Demo request forms in `Hero.tsx` and `WhyUs.tsx`, both through `lib/submit-demo.ts`, which shows the success or failure toast.
 
-**Payload shape sent from frontend:**
+**Payload:**
 ```json
-{
-  "name": "string",
-  "email": "string",
-  "phone": "string",
-  "preferredtimeslot": "string"
-}
+{ "name": "string", "email": "string", "phone": "string", "preferredtimeslot": "string", "hp_field": "" }
 ```
 
-> Note: The frontend maps `preferredTimeSlot` (camelCase state) to `preferredtimeslot` (lowercase) in the payload object.
+**Validation** (`lib/demo-request.ts`, tested with `pnpm test`): name 1-100 characters, a valid email, a 10-digit phone (`+91`, `91` and `0` prefixes are stripped), time slot up to 100 characters. `hp_field` is a honeypot: when filled, the route answers success, sends nothing and logs a warning.
+
+**Responses:** `200` sent, `400 {error}` invalid input (the message is shown to the visitor), `500` not sent.
+
+**Delivery:** the request is published to an AWS SNS topic; the team receives it through that topic's confirmed email subscription. Nothing is stored. Needs `AWS_SNS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SNS_CONTACT_US_ARN`; the server log names any that are missing.
 
 ---
 
