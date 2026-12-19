@@ -49,7 +49,7 @@
 
 | Concern | Technology |
 |---|---|
-| Framework | **Next.js 15** (App Router) |
+| Framework | **Next.js 16** (App Router) |
 | Language | **TypeScript** |
 | Styling | **Tailwind CSS v4** (`@import "tailwindcss"`) |
 | Animation | **Framer Motion** (all scroll and entrance animations) |
@@ -724,7 +724,6 @@ These are the things that break the design language. **Never do any of these:**
 | Use Inter, Roboto, or any sans-serif font for content | Use only `Permanent_Marker` (headings) + `Kalam` (body) |
 | Use `text-gray-*` or `text-neutral-*` for body text | Use `text-slate-700` / `text-slate-800` |
 | Use `dark:` variants in landing page components | This is a light-only landing page |
-| Add new sections in `app/sections/` | All active sections live in `app/components/` |
 | Use `motion/react` import | Import from `framer-motion` only |
 | Use `rounded-lg` / `rounded-2xl` on interactive card borders | Use `border-2 border-slate-800 custom-wiggle-border` |
 | Add drop shadows with Tailwind shadow classes on sketchy cards | Use `shadow-md` or `shadow-xl` conservatively |
@@ -733,21 +732,7 @@ These are the things that break the design language. **Never do any of these:**
 
 ---
 
-## 15. The `app/sections/` Directory — Important Note
-
-> ⚠️ **This directory contains OLD DRAFT components. They are NOT used on the live page.**
-
-The files in `app/sections/` (e.g., `hero.tsx`, `features.tsx`, `contact.tsx`, etc.) are earlier design iterations that use:
-- `motion/react` instead of `framer-motion`
-- Glassmorphism / gradient styles
-- Standard rounded cards
-- Different font choices
-
-**Do not modify or import from `app/sections/`.** All active, live components are in `app/components/`.
-
----
-
-## 16. Public Assets
+## 15. Public Assets
 
 **Location:** `/public/`
 
@@ -764,7 +749,7 @@ The files in `app/sections/` (e.g., `hero.tsx`, `features.tsx`, `contact.tsx`, e
 
 ---
 
-## 17. Full Dependency Reference
+## 16. Full Dependency Reference
 
 Key packages relevant to the landing page:
 
@@ -789,7 +774,7 @@ Key packages relevant to the landing page:
 
 ---
 
-## 18. Dev Workflow
+## 17. Dev Workflow
 
 ```bash
 # Start dev server
@@ -806,7 +791,7 @@ pnpm lint
 
 ---
 
-## 19. Pre-Commit Checklist
+## 18. Pre-Commit Checklist
 
 Before finalising any change, verify:
 
@@ -816,7 +801,7 @@ Before finalising any change, verify:
 - [ ] Borders on content cards use `border-2 border-slate-800 custom-wiggle-border` (not `rounded-xl`)
 - [ ] All scroll animations have `viewport={{ once: true }}` and use `whileInView`
 - [ ] Hover effects use `scale: 1.03–1.05` + `rotate: 0` + `zIndex: 20+`
-- [ ] New section is in `app/components/`, NOT `app/sections/`
+- [ ] New section is in `app/components/`
 - [ ] Page section is added to `app/page.tsx` inside `<div className="relative z-10">`
 - [ ] If contact info changed → updated in ALL relevant files (see Section 10 table)
 - [ ] Images placed in `/public/` and referenced via `next/image`
